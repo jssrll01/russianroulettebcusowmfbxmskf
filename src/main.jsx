@@ -3,10 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { load, save } from './game'
 import './style.css'
 import { Play, BarChart3, Settings2 } from 'lucide-react'
-import { prefs } from './prefs'
+import { prefs, applyLook } from './prefs'
 const Stats = lazy(() => import('./pages/Stats'))
 const Settings = lazy(() => import('./pages/Settings'))
-document.body.dataset.layout = prefs().layout
+applyLook(prefs())
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js')
 const Setup = lazy(() => import('./pages/Setup'))
 const Game = lazy(() => import('./pages/Game'))

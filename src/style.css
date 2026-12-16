@@ -42,3 +42,6 @@ nav button{flex:1}
 .ring.crimson{background:radial-gradient(circle,var(--bg) 54%,transparent 55%),conic-gradient(#5c0d1c,#c22743,#4a0a16,#a3162f,#5c0d1c)}
 .ring.matte{background:radial-gradient(circle,var(--bg) 54%,transparent 55%),#3a3d46}
 .chips em{display:inline-flex;align-items:center;gap:4px}
+[data-text=large]{font-size:19px}
+[data-motion=calm] *{animation:none!important;transition:none!important}
+.pulse{animation:pulse .5s infinite alternate}

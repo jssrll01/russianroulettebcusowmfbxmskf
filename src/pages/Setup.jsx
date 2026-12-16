@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Minus, Play } from 'lucide-react'
 import { load, save, newMatch, rand } from '../game'
 import { prefs, Avatar } from '../prefs'
+import { Rules } from '../extras'
 
 function Step({ label, value, min, max, onChange }) {
   return <div className="row"><span>{label}</span><div className="step">
@@ -27,7 +28,8 @@ export default function Setup({ onStart }) {
   return <main className="page">
     <h1>Russian Roulette</h1>
     <p>Pass the phone. Last player standing wins.</p>
-    <div className="seg">{[['Classic', 6, 1], ['Tense', 6, 2], ['Marathon', 12, 1]].map(([t, slots, outs]) =>
+    <Rules />
+    <div className="seg">{[['Classic', 6, 1], ['Tense', 6, 2], ['Marathon', 12, 1], ['Sudden', 6, 4]].map(([t, slots, outs]) =>
       <button key={t} aria-pressed={c.slots === slots && c.outs === outs} onClick={() => set({ slots, outs })}>{t}</button>)}</div>
     <Step label="Players" value={c.count} min={2} max={8} onChange={count => set({ count })} />
     <Step label="Slots" value={c.slots} min={4} max={12} onChange={slots => set({ slots, outs: Math.min(c.outs, slots - 1) })} />
@@ -37,6 +39,10 @@ export default function Setup({ onStart }) {
         const looks = Array.from({ length: 8 }, (_, j) => look(j)); looks[i] = (looks[i] + 1) % 8; set({ looks }) }}><Avatar k={look(i)} /></button>
       <input maxLength={14} placeholder={'Player ' + (i + 1)} value={name(i)}
         onChange={e => { const names = [...c.names]; names[i] = e.target.value; set({ names }) }} /></div>)}
+    <div className="seg">
+      <button onClick={() => { const pool = ['Ace', 'Nova', 'Rook', 'Echo', 'Blaze', 'Orbit', 'Sage', 'Flint', 'Vale', 'Onyx']
+        set({ names: Array.from({ length: c.count }, () => pool.splice(rand(pool.length), 1)[0]) }) }}>Random names</button>
+      <button onClick={() => set({ names: [] })}>Clear names</button></div>
     <button className="main" onClick={start}><Play size={18} />Start match</button>
   </main>
 }

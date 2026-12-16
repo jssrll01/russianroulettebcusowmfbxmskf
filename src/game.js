@@ -22,7 +22,7 @@ export const spin = m => {
   const slot = free[rand(free.length)]
   const target = (360 - slot * 360 / m.slots) % 360
   const rotation = m.rotation - (m.rotation % 360) + 1440 + target
-  return { ...m, pending: slot, last: null, rotation }
+  return { ...m, spins: (m.spins || 0) + 1, pending: slot, last: null, rotation }
 }
 const record = m => {
   const s = load('stats', {}, v => v && typeof v === 'object')
@@ -40,7 +40,7 @@ export const resolve = m => {
   const last = { name: m.names[who], out }
   if (!out) return { ...m, used: [...m.used, m.pending], pending: null, last, turn: (m.turn + 1) % m.alive.length }
   const alive = m.alive.filter(i => i !== who)
-  const next = { ...m, alive, pending: null, last, turn: m.turn % alive.length, used: [],
+  const next = { ...m, outOrder: [...(m.outOrder || []), last.name], alive, pending: null, last, turn: m.turn % alive.length, used: [],
     marked: pickOuts(m.slots, m.outs), round: alive.length > 1 ? m.round + 1 : m.round,
     winner: alive.length === 1 ? alive[0] : null }
   if (next.winner !== null) record(next)
