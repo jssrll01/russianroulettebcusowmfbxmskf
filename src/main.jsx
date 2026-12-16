@@ -2,6 +2,12 @@ import { Component, lazy, Suspense, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { load, save } from './game'
 import './style.css'
+import { Play, BarChart3, Settings2 } from 'lucide-react'
+import { prefs } from './prefs'
+const Stats = lazy(() => import('./pages/Stats'))
+const Settings = lazy(() => import('./pages/Settings'))
+document.body.dataset.layout = prefs().layout
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js')
 const Setup = lazy(() => import('./pages/Setup'))
 const Game = lazy(() => import('./pages/Game'))
 
@@ -18,9 +24,14 @@ const valid = m => m && Array.isArray(m.names) && Array.isArray(m.alive) && Arra
 function App() {
   const [match, setMatch] = useState(() => load('match', null, valid))
   useEffect(() => save('match', match), [match])
+  const [tab, setTab] = useState(0)
   const update = fn => setMatch(m => m && fn(m))
   return <Suspense fallback={<main className="page"><div className="skel" /><div className="skel tall" /></main>}>
-    {match ? <Game match={match} update={update} quit={() => setMatch(null)} /> : <Setup onStart={setMatch} />}
+    {match ? <Game match={match} update={update} quit={() => setMatch(null)} /> : <>
+      {tab === 0 ? <Setup onStart={setMatch} /> : tab === 1 ? <Stats /> : <Settings />}
+      <nav>{[[Play, 'Play'], [BarChart3, 'Stats'], [Settings2, 'Settings']].map(([I, t], i) =>
+        <button key={t} aria-pressed={tab === i} onClick={() => setTab(i)}><I size={20} />{t}</button>)}</nav>
+    </>}
   </Suspense>
 }
 

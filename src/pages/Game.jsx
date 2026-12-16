@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 import { RotateCw, X, Trophy, ShieldCheck, CircleSlash } from 'lucide-react'
 import { spin, resolve, odds, newMatch } from '../game'
+import { prefs, beep, Avatar } from '../prefs'
 
 export default function Game({ match: m, update, quit }) {
   const [count, setCount] = useState(0)
   const busy = m.pending !== null
+  const p = prefs()
   useEffect(() => {
     if (!busy) return
-    let n = 3
+    let n = p.countdown
     setCount(n)
     const t = setInterval(() => {
-      n -= 1
+      n -= 1; if (n > 0) beep(p, 520)
       setCount(n)
-      if (n <= 0) { clearInterval(t); update(resolve) }
+      if (n <= 0) { clearInterval(t); const lost = m.marked.includes(m.pending); beep(p, lost ? 180 : 880)
+        if (p.vibe) navigator.vibrate?.(lost ? [120, 60, 120] : 40); update(resolve) }
     }, 1000)
     return () => clearInterval(t)
   }, [busy])
@@ -22,23 +25,23 @@ export default function Game({ match: m, update, quit }) {
     <h2>{won ? m.names[m.winner] + ' wins' : m.names[m.alive[m.turn]]}</h2>
     <div className="dial">
       <i className="pin" />
-      <div className="ring" style={{ transform: `rotate(${m.rotation}deg)` }}>
+      <div className={"ring " + p.wheel} style={{ transform: `rotate(${m.rotation}deg)`, transitionDuration: Math.min(p.speed, p.countdown - .2) + "s" }}>
         {[...Array(m.slots).keys()].map(i =>
           <span key={i} className={m.used.includes(i) ? 'used' : ''}
             style={{ '--a': i * 360 / m.slots + 'deg' }}>{i + 1}</span>)}
       </div>
-      <strong key={count}>{busy ? count || '' : won ? <Trophy size={48} /> : odds(m) + '%'}</strong>
+      <strong key={count}>{busy ? count || '' : won ? <Trophy size={48} /> : p.odds ? odds(m) + '%' : 'Go'}</strong>
     </div>
     <div className="note" aria-live="polite">
       {m.last && <p className={m.last.out ? 'out' : 'safe'}>
         {m.last.out ? <CircleSlash size={20} /> : <ShieldCheck size={20} />}
         {m.last.name} is {m.last.out ? 'eliminated' : 'safe'}</p>}
-      {!won && !busy && <p>Chance of being eliminated: {odds(m)}%</p>}
+      {p.odds && !won && !busy && <p>Chance of being eliminated: {odds(m)}%</p>}
     </div>
     <div className="chips">{m.names.map((n, i) =>
-      <em key={i} className={m.alive.includes(i) ? '' : 'gone'}>{n}</em>)}</div>
+      <em key={i} className={m.alive.includes(i) ? '' : 'gone'}><Avatar k={m.looks?.[i]} /> {n}</em>)}</div>
     {won
-      ? <><button className="main" onClick={() => update(() => newMatch(m.names, m.slots, m.outs))}><RotateCw size={18} />Rematch</button>
+      ? <><button className="main" onClick={() => update(() => ({ ...newMatch(m.names, m.slots, m.outs), looks: m.looks }))}><RotateCw size={18} />Rematch</button>
           <button onClick={quit}>New setup</button></>
       : <button className="main" disabled={busy} onClick={() => update(spin)}><RotateCw size={18} />Spin</button>}
   </main>
